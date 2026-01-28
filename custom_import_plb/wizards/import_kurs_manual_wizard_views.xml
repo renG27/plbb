@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_import_kurs_manual_wizard_form" model="ir.ui.view">
+        <field name="name">import.kurs.manual.wizard.form</field>
+        <field name="model">import.kurs.manual.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Input Kurs Manual">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Input manual untuk <strong>Simulasi</strong> atau <strong>Data Lampau</strong>.
+                        Data akan otomatis terkunci (Locked).
+                    </div>
+
+                    <group>
+                        <group string="Konfigurasi Kurs">
+                            <field name="valuta_id" options="{'no_open': True}"/>
+                            <field name="rate_date"/>
+                            <field name="manual_rate" class="oe_inline" style="font-size: 1.3em; font-weight: bold; color: #d9534f;"/>
+                        </group>
+                        
+                        <group string="Referensi History">
+                            <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                            
+                            <field name="history_id" 
+                                   attrs="{'invisible': [('mode', '!=', 'existing')], 'required': [('mode', '=', 'existing')]}"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   placeholder="Pilih history manual sebelumnya..."/>
+                            
+                            <field name="reason_label" 
+                                   attrs="{'invisible': [('mode', '!=', 'new')], 'required': [('mode', '=', 'new')]}"
+                                   placeholder="Contoh: Simulasi Project A"/>
+                                   
+                            <div class="text-muted" attrs="{'invisible': [('mode', '!=', 'new')]}">
+                                <small>Format Referensi: <i>MANUAL / TANGGAL / LABEL</i></small>
+                            </div>
+                        </group>
+                    </group>
+                    
+                    <field name="target_model" invisible="1"/>
+                    <field name="target_id" invisible="1"/>
+                </sheet>
+                <footer>
+                    <button name="action_apply_manual_rate" 
+                            string="Terapkan Kurs" 
+                            type="object" 
+                            class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,140 @@
+<odoo>
+    <record id="action_import_finance" model="ir.actions.act_window">
+        <field name="name">Billing &amp; Pembayaran</field>
+        <field name="res_model">import.finance</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_import_finance_tree" model="ir.ui.view">
+        <field name="name">import.finance.tree</field>
+        <field name="model">import.finance</field>
+        <field name="arch" type="xml">
+            <tree string="Billing" decoration-info="state=='confirm'" decoration-success="state=='paid'">
+                <!-- <field name="name"/> -->
+                <field name="billing_code"/>
+                <field name="commercial_invoice_number"/>
+                <field name="customer_id"/>
+                <field name="importir_id"/>
+                <field name="total_tagihan" sum="Total"/>
+                <field name="due_date"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_finance_form" model="ir.ui.view">
+        <field name="name">import.finance.form</field>
+        <field name="model">import.finance</field>
+        <field name="arch" type="xml">
+            <form string="Dokumen Billing">
+                <header>
+                    <button name="action_draft" string="Reset to Draft" type="object" states="cancel,confirm"/>
+                    <button name="action_confirm" string="Ajukan Billing" type="object" states="draft" class="oe_highlight"/>
+                    <button name="action_paid" string="Mark as Paid (Lunas)" type="object" states="confirm" class="oe_highlight"/>
+                    <button name="action_cancel" string="Batalkan" type="object" states="draft,confirm"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <separator string="KONFIGURASI DAN PENGAJUAN"/>
+                            <field name="job_id"/>
+                            <field name="billing_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="aju_number"/>
+                            <label for="nopen" string="Nopen / Date"/>
+                            <div class="o_row">
+                                <field name="nopen"/>
+                                <field name="nopen_date"/>
+                            </div>
+
+                            <separator string="ENTITAS" style="margin-top: 20px;"/>
+                            <field name="importir_id"/>
+                            <field name="customer_id"/>
+
+                            <separator string="COMMERCIAL INVOICE" style="margin-top: 20px;"/>
+                            <label for="commercial_invoice_number" string="Invoice No/Date"/>
+                            <div class="o_row">
+                                <field name="commercial_invoice_number"/>
+                                <span class="text-muted">-</span>
+                                <field name="commercial_invoice_date"/>
+                            </div>
+
+                            <separator string="DATA KEMASAN" style="margin-top: 20px;"/>
+                            <label for="total_kemasan" string="Jumlah Kemasan"/>
+                            <div class="o_row">
+                                <field name="total_kemasan"/>
+                                <field name="kemasan_uom"/>
+                            </div>
+                            <field name="container_summary" string="Jumlah Kontainer" style="font-weight: bold;"/>
+                        </group>
+
+                        <group>
+                            <separator string="STATUS BILLING"/>
+                            <group>
+                            <field name="billing_code" placeholder="Input Kode Billing..."/>
+                            <field name="due_date" string="Tgl JTT Billing" placeholder="Tgl JTT Billing..."/>
+                            <field name="ntpn" placeholder="Input NTPN..."/>
+                            <field name="payment_date" string="Tgl BPN (Bayar)" placeholder="Tgl BPN (Bayar)..."/>
+                            </group>
+                            <separator string="PEMBAYARAN" style="margin-top: 20px;"/>
+                            <field name="total_tagihan" widget="monetary" style="font-size: 1.5em; font-weight: bold;"/>
+
+                            <separator string="RINCIAN PAJAK" style="margin-top: 10px;"/>
+                            
+                                <group>
+                                    <field name="nilai_bm"/>
+                                    <field name="nilai_bmt"/>
+                                    <field name="nilai_ppn"/>
+                                    <field name="nilai_ppnbm"/>
+                                    <field name="nilai_pph"/>
+                                    <field name="nilai_denda"/>
+                                </group>
+                           
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="DOKUMEN PEMBAYARAN">
+                            <field name="payment_proof_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="bank_name"/>
+                                    <field name="method"/>
+                                    <field name="amount" sum="Total Bayar"/>
+                                    <field name="file_proof" filename="file_name" widget="binary"/>
+                                    <field name="file_name" invisible="1"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="DOKUMEN PIB">
+                            <div class="alert alert-info" role="alert">
+                                Dokumen ini disalin otomatis dari Job Order.
+                            </div>
+                            <field name="document_ids">
+                                <tree editable="bottom">
+                                    <field name="type_id"/>
+                                    <field name="doc_no"/>
+                                    <field name="doc_date"/>
+                                    <field name="file_upload" filename="file_name" widget="binary"/>
+                                    <field name="file_name" invisible="1"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+</odoo>

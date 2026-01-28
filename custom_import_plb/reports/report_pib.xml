@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="paperformat_pib_bc20" model="report.paperformat">
+            <field name="name">Paper PIB BC 2.0 (A4 Narrow)</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">5</field>
+            <field name="margin_bottom">5</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="action_report_pib_bc20" model="ir.actions.report">
+            <field name="name">Cetak PIB (BC 2.0)</field>
+            <field name="model">import.job</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">custom_import_plb.report_pib_bc20</field>
+            <field name="report_file">custom_import_plb.report_pib_bc20</field>
+            <field name="print_report_name">'PIB - %s' % (object.name)</field>
+            <field name="binding_model_id" ref="custom_import_plb.model_import_job"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="custom_import_plb.paperformat_pib_bc20"/>
+        </record>
+
+        <template id="report_pib_bc20">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="custom_import_plb.report_pib_bc20_document"/>
+                </t>
+            </t>
+        </template>
+
+        <template id="report_pib_bc20_document">
+            <t t-call="web.basic_layout">
+                <div class="page" style="font-family: Arial, sans-serif; font-size: 9px; margin: 0; padding: 0;">
+                    
+                    <style>
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 2px; }
+                        td, th { border: 1px solid black; padding: 2px 4px; vertical-align: top; }
+                        .no-border { border: none !important; }
+                        .border-bottom { border-bottom: 1px solid black; }
+                        .border-right { border-right: 1px solid black; }
+                        .header-text { font-weight: bold; font-size: 10px; text-align: center; }
+                        .small-label { font-size: 7px; color: #444; margin-bottom: 1px; }
+                        .field-value { font-weight: bold; font-size: 9px; }
+                        .text-right { text-align: right; }
+                        .text-center { text-align: center; }
+                        .grey-bg { background-color: #f0f0f0; }
+                    </style>
+
+                    <div class="header-text" style="margin-bottom: 5px;">
+                        PEMBERITAHUAN IMPOR BARANG (PIB)<br/>
+                        <span style="font-size: 9px; font-weight: normal; float: right;">BC 2.0</span>
+                    </div>
+
+                    <table class="table table-sm">
+                        <tr>
+                            <td colspan="4" class="no-border">
+                                <table style="border: 1px solid black;">
+                                    <tr>
+                                        <td width="15%" class="no-border">Kantor Pabean</td>
+                                        <td width="1%" class="no-border">:</td>
+                                        <td width="54%" class="no-border">
+                                            <span t-field="o.office_id.name"/>
+                                        </td>
+                                        <td width="30%" style="border-left: 1px solid black; text-align: center;">
+                                            <span t-field="o.office_id.code"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="no-border">Nomor Pengajuan</td>
+                                        <td class="no-border">:</td>
+                                        <td class="no-border"><span t-field="o.aju_number"/></td>
+                                        <td style="border-left: 1px solid black; font-size: 8px;">
+                                            Tgl: <span t-field="o.create_date" t-options='{"widget": "date"}'/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td width="33%">
+                                <div class="small-label">A. JENIS PIB</div>
+                                <span t-field="o.jenis_pib_id.code"/> - <span t-field="o.jenis_pib_id.name"/>
+                            </td>
+                            <td width="33%">
+                                <div class="small-label">B. JENIS IMPOR</div>
+                                <span t-field="o.jenis_impor_id.code"/> - <span t-field="o.jenis_impor_id.name"/>
+                            </td>
+                            <td width="34%">
+                                <div class="small-label">C. CARA PEMBAYARAN</div>
+                                <span t-field="o.cara_bayar_id.code"/> - <span t-field="o.cara_bayar_id.name"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="font-weight: bold; border: 1px solid black; border-bottom: none; padding: 2px;">D. DATA</div>
+                    
+                    <table style="border: 1px solid black;">
+                        <tr>
+                            <td width="50%">
+                                <div class="small-label">1. PENGIRIM</div>
+                                <div class="field-value"><span t-field="o.supplier_id.name"/></div>
+                                <div style="font-size: 8px;"><span t-field="o.supplier_id.address"/></div>
+                                <div style="text-align: right; margin-top: 5px;">
+                                    NEGARA: <span t-field="o.supplier_id.country_code_id.name"/>
+                                </div>
+                            </td>
+                            <td width="50%" style="padding: 0;">
+                                <table class="no-border">
+                                    <tr>
+                                        <td colspan="2" style="border-bottom: 1px solid black;">
+                                            <div class="small-label">G. Nomor &amp; Tanggal Pendaftaran</div>
+                                            <span t-field="o.nopen"/> / <span t-field="o.nopen_date"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td width="70%" style="border-right: 1px solid black;">
+                                            <div class="small-label">9. Cara Pengangkutan</div>
+                                            <span t-field="o.transport_mode_id.name"/>
+                                        </td>
+                                        <td>
+                                            <div class="small-label">Kode</div>
+                                            <span t-field="o.transport_mode_id.code"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <div class="small-label">1a. PENJUAL</div>
+                                <div class="field-value"><span t-field="o.supplier_id.name"/></div>
+                                <div style="font-size: 8px;">(Sama dengan Pengirim)</div>
+                            </td>
+                            <td style="padding: 0;">
+                                <table class="no-border">
+                                    <tr>
+                                        <td width="70%" style="border-right: 1px solid black;">
+                                            <div class="small-label">10. Nama Sarana Pengangkut &amp; No Voyage</div>
+                                            <span t-field="o.vessel_name"/> - <span t-field="o.voyage_no"/>
+                                        </td>
+                                        <td>
+                                            <div class="small-label">Bendera</div>
+                                            <span t-field="o.country_origin_id.code"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="border-top: 1px solid black;">
+                                            <div class="small-label">11. Perkiraan Tanggal Tiba</div>
+                                            <span t-field="o.arrival_date_eta"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <div class="small-label">2. IMPORTIR</div>
+                                <div class="small-label">Identitas: <span t-field="o.importir_id.npwp"/></div>
+                                <div class="field-value"><span t-field="o.importir_id.name"/></div>
+                                <div style="font-size: 8px;"><span t-field="o.importir_id.address"/></div>
+                                <div class="small-label" style="margin-top: 2px;">
+                                    Status: <span t-field="o.importir_id.api_type"/> | 
+                                    API: <span t-field="o.importir_id.api_number"/>
+                                </div>
+                            </td>
+                            <td style="padding: 0;">
+                                <table class="no-border">
+                                    <tr>
+                                        <td width="70%" style="border-right: 1px solid black; border-bottom: 1px solid black;">
+                                            <div class="small-label">12. Pelabuhan Muat</div>
+                                            <span t-field="o.loading_port_id.name"/>
+                                        </td>
+                                        <td style="border-bottom: 1px solid black;">
+                                            <span t-field="o.loading_port_id.code"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="border-bottom: 1px solid black;">
+                                            <div class="small-label">13. Pelabuhan Transit</div>
+                                            <span t-field="o.transit_port_id.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td width="70%" style="border-right: 1px solid black;">
+                                            <div class="small-label">14. Pelabuhan Tujuan</div>
+                                            <span t-field="o.discharge_port_id.name"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="o.discharge_port_id.code"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <div class="small-label">2a. PEMILIK BARANG</div>
+                                <div class="small-label">Identitas: <span t-field="o.owner_id.npwp"/></div>
+                                <div class="field-value"><span t-field="o.owner_id.name"/></div>
+                                <div style="font-size: 8px;"><span t-field="o.owner_id.address"/></div>
+                            </td>
+                            <td style="padding: 0;">
+                                <table class="no-border">
+                                    <tr>
+                                        <td width="50%">
+                                            <div class="small-label">15. Invoice</div>
+                                            <span t-field="o.commercial_invoice_number"/><br/>
+                                            Tgl: <span t-field="o.commercial_invoice_date"/>
+                                        </td>
+                                        <td width="50%" style="border-left: 1px solid black;">
+                                            <div class="small-label">16. Transaksi</div>
+                                            <span t-field="o.transaction_code"/>
+                                            <t t-if="o.transaction_code == 'L/C'">
+                                                <br/><span t-field="o.transaction_no"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="border-top: 1px solid black;">
+                                            <div class="small-label">17. House-BL/AWB</div>
+                                            <span t-field="o.bl_number"/> <br/>
+                                            Tgl: <span t-field="o.bl_date"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="border-top: 1px solid black;">
+                                            <div class="small-label">18. BC 1.1 / Pos / Sub Pos</div>
+                                            <span t-field="o.nomor_bc_11"/> / 
+                                            <span t-field="o.nomor_pos"/> / 
+                                            <span t-field="o.sub_pos"/> <br/>
+                                            Tgl: <span t-field="o.tanggal_bc"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <div class="small-label">3. PPJK</div>
+                                <div class="small-label">NPWP: <span t-field="o.ppjk_id.npwp"/></div>
+                                <div class="field-value"><span t-field="o.ppjk_id.name"/></div>
+                                <div style="font-size: 8px;"><span t-field="o.ppjk_id.address"/></div>
+                            </td>
+                            <td>
+                                <div class="small-label">20. Tempat Penimbunan</div>
+                                <span t-field="o.delivery_address"/>
+                                <span style="float: right; border: 1px solid black; padding: 1px;">GUDANG</span>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="margin-top: -1px;">
+                        <tr>
+                            <td width="25%">
+                                <div class="small-label">21. Valuta</div>
+                                <span t-field="o.valuta_id.name"/> (<span t-field="o.valuta_id.code"/>)
+                            </td>
+                            <td width="25%">
+                                <div class="small-label">22. NDPBM</div>
+                                Rp <span t-esc="'{0:,.2f}'.format(o.ndpbm)"/>
+                            </td>
+                            <td width="25%">
+                                <div class="small-label">23. Nilai FOB</div>
+                                <span t-field="o.valuta_id.code"/> <span t-esc="'{0:,.2f}'.format(o.fob)"/>
+                            </td>
+                            <td width="25%">
+                                <div class="small-label">26. Nilai Pabean</div>
+                                Rp <span t-esc="'{0:,.2f}'.format(o.nilai_pabean_idr)"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <div class="small-label">24. Asuransi (LN/DN)</div>
+                                <span t-esc="'{0:,.2f}'.format(o.insurance)"/>
+                            </td>
+                            <td colspan="2" rowspan="2">
+                                </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <div class="small-label">25. Freight</div>
+                                <span t-esc="'{0:,.2f}'.format(o.freight)"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table>
+                        <tr>
+                            <td width="33%">
+                                <div class="small-label">27. Nomor, Ukuran, Tipe Peti</div>
+                                <t t-foreach="o.container_ids" t-as="c">
+                                    <div style="font-size: 8px;">
+                                        <span t-field="c.container_no"/> 
+                                        (<span t-field="c.size_id.name"/> <span t-field="c.type_id.name"/>)
+                                    </div>
+                                </t>
+                            </td>
+                            <td width="33%">
+                                <div class="small-label">28. Jumlah, Jenis, Merek Kemasan</div>
+                                <span t-field="o.package_qty"/> <span t-field="o.package_type_id.code"/>
+                            </td>
+                            <td width="17%">
+                                <div class="small-label">29. Berat Kotor (Kg)</div>
+                                <span t-esc="'{0:,.4f}'.format(o.bruto_total)"/>
+                            </td>
+                            <td width="17%">
+                                <div class="small-label">30. Berat Bersih (Kg)</div>
+                                <span t-esc="'{0:,.4f}'.format(o.netto_total)"/>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="text-align: center; border: 1px solid black; border-top: none; padding: 5px; font-style: italic;">
+                        --- <span t-esc="len(o.line_ids)"/> Jenis Barang. Lihat Lembar Lanjutan ---
+                    </div>
+
+                    <table style="margin-top: 5px;">
+                        <tr class="grey-bg text-center">
+                            <td width="20%">Jenis Pungutan</td>
+                            <td width="20%">Dibayar (Rp)</td>
+                            <td width="20%">Ditanggung (Rp)</td>
+                            <td width="20%">Ditunda (Rp)</td>
+                            <td width="20%">Dibebaskan (Rp)</td>
+                        </tr>
+                        <tr>
+                            <td>37. BM</td>
+                            <td class="text-right"><span t-esc="'{0:,.0f}'.format(o.total_bm)"/></td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                        </tr>
+                        <tr>
+                            <td>39. BMT</td>
+                            <td class="text-right"><span t-esc="'{0:,.0f}'.format(o.total_bmt)"/></td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                        </tr>
+                        <tr>
+                            <td>41. PPN</td>
+                            <td class="text-right"><span t-esc="'{0:,.0f}'.format(o.total_ppn)"/></td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                        </tr>
+                        <tr>
+                            <td>43. PPh</td>
+                            <td class="text-right"><span t-esc="'{0:,.0f}'.format(o.total_pph)"/></td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                        </tr>
+                        <tr style="font-weight: bold;">
+                            <td>44. TOTAL</td>
+                            <td class="text-right"><span t-esc="'{0:,.0f}'.format(o.total_pajak)"/></td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                            <td class="text-right">0</td>
+                        </tr>
+                    </table>
+
+                    <table style="margin-top: 5px;">
+                        <tr>
+                            <td width="60%" style="font-size: 8px;">
+                                <div class="small-label">F. DENGAN INI SAYA MENYATAKAN:</div>
+                                a. Bertanggung jawab atas kebenaran hal-hal yang diberitahukan dalam dokumen ini...<br/>
+                                b. Sanggup menyiapkan dan menyerahkan barang impor untuk diperiksa...
+                                <br/><br/>
+                                <div class="text-center" style="margin-top: 10px;">
+                                    <span t-field="o.ttd_place"/>, <span t-field="o.ttd_date"/><br/>
+                                    Importir / PPJK
+                                    <br/><br/><br/><br/>
+                                    ( <span t-field="o.ttd_name"/> )<br/>
+                                    <span t-field="o.ttd_jabatan"/>
+                                </div>
+                            </td>
+                            <td width="40%">
+                                <div class="small-label">E. UNTUK PEMBAYARAN DAN JAMINAN</div>
+                                <div style="margin-bottom: 5px;">
+                                    a. Pembayaran: [X] 1. Bank
+                                </div>
+                                <div class="small-label">Petugas Bea Cukai:</div>
+                                <div style="height: 50px; border: 1px solid #ccc;"></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <p style="page-break-after:always;"></p>
+
+                    <div class="header-text">LEMBAR LANJUTAN - PEMBERITAHUAN IMPOR BARANG (PIB)</div>
+                    <div class="text-right small-label">Halaman ke-2 dari 2</div>
+                    
+                    <table class="table table-sm mt-2">
+                        <thead class="grey-bg">
+                            <tr>
+                                <th width="5%">No</th>
+                                <th width="15%">Pos Tarif HS</th>
+                                <th width="30%">Uraian Barang</th>
+                                <th width="15%">Tarif &amp; Fasilitas</th>
+                                <th width="15%">Jumlah &amp; Jenis</th>
+                                <th width="20%">Nilai Pabean</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o.line_ids" t-as="line">
+                                <td><span t-field="line.sequence"/></td>
+                                <td>
+                                    <span t-field="line.hs_code"/><br/>
+                                    <span t-field="line.product_id.code"/>
+                                </td>
+                                <td>
+                                    <span t-field="line.product_id.name"/><br/>
+                                    Merk: <span t-field="line.brand"/><br/>
+                                    Kondisi: <span t-field="line.condition"/><br/>
+                                    Negara: <span t-field="line.country_of_origin.name"/>
+                                </td>
+                                <td>
+                                    BM: <span t-field="line.tarif_bm"/>% <br/>
+                                    PPN: <span t-field="line.tarif_ppn"/>% <br/>
+                                    PPh: <span t-field="line.tarif_pph"/>%
+                                </td>
+                                <td>
+                                    <span t-field="line.qty"/> <span t-field="line.uom_id.name"/><br/>
+                                    Netto: <span t-esc="'{0:,.2f}'.format(line.netto)"/> Kg
+                                </td>
+                                <td class="text-right">
+                                    CIF: <span t-esc="'{0:,.2f}'.format(line.cif_amount * o.ndpbm)"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>

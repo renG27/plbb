@@ -1,0 +1,502 @@
+<odoo>
+    <record id="view_import_job_tree" model="ir.ui.view">
+        <field name="name">import.job.tree</field>
+        <field name="model">import.job</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'" decoration-warning="state == 'billing'" decoration-success="state == 'sppb'">
+                <field name="doc_type"/>
+                <field name="commercial_invoice_number"/>
+                <field name="package_qty"/>
+                <field name="customer_id"/>
+                <field name="package_type_id" optional="hide"/>
+                <field name="bl_number" optional="show"/> 
+                <field name="aju_number_short"/>
+                <field name="nopen"/>
+                <field name="nopen_date"/>
+                <field name="sppb_no" optional="hide"/>
+                <field name="sppb_date"/>
+                <field name="importir_id" optional="hide"/>
+                <field name="total_pajak" string="Total Pungutan" widget="monetary" options="{'currency_field': 'valuta_id'}" optional="show"/>
+                <field name="ntpn"/>
+                <field name="tax_payment_date" />
+                <field name="state" widget="badge"/>
+                <field name="valuta_id" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_import_job_form" model="ir.ui.view">
+        <field name="name">import.job.form</field>
+        <field name="model">import.job</field>
+        <field name="arch" type="xml">
+            <form string="Job Import">
+                <header>
+                    <!-- <button name="action_revert_to_sent" 
+                            string="Revisi (Kembali ke Sent)" 
+                            type="object" 
+                            confirm="Yakin ingin mengembalikan status ke SENT? Pastikan hapus billing yang salah jika ada."
+
+                            groups="base.group_system"/> -->
+
+                    <button name="action_manual_set_sppb" 
+                            string="Set SPPB" 
+                            type="object" 
+                            class="oe_highlight btn-warning"
+                            attrs="{'invisible': ['|', ('is_manual_mode', '=', False), ('state', '!=', 'paid')]}" 
+                            confirm="Pastikan Anda sudah menginput Nomor SPPB dan Tanggal SPPB dengan benar. Lanjut?"/>
+
+                    <button name="action_release_to_warehouse" 
+                            string="Release to Warehouse" 
+                            type="object" 
+                            class="oe_highlight"
+                            states="sppb,done,paid" 
+                            confirm="Apakah Anda yakin data barang dan dokumen sudah lengkap untuk Gudang?"/>
+
+                    <button name="action_confirm" string="Confirm / Validasi" type="object" class="oe_highlight" states="draft"/>
+                    
+                    <button name="action_send_ceisa" string="Kirim ke Ceisa / Submit" type="object" class="oe_highlight" 
+                            states="ready"
+                            groups="custom_import_plb.group_import_staff"/>
+                    <button name="action_create_billing" string="Create Billing" type="object" class="oe_highlight" 
+                            states="sent"
+                            groups="custom_import_plb.group_import_staff"/>
+                            
+                    <field name="state" widget="statusbar" statusbar_visible="draft,ready,sent,billing,paid,sppb,done"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="DEMO MODE" bg_color="bg-info" attrs="{'invisible': [('is_demo_mode', '=', False)]}"/>
+                    <widget name="web_ribbon" title="MANUAL / WEB PORTAL" bg_color="bg-warning" attrs="{'invisible': [('is_manual_mode', '=', False)]}"/>
+                    
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                    <button name="action_view_billings" type="object" class="oe_stat_button" icon="fa-money">
+                        <field name="billing_count" widget="statinfo" string="Billing"/>
+                    </button>
+                    </div>
+                    
+                    <field name="is_demo_mode" invisible="1"/>
+                    <field name="is_manual_mode" invisible="1"/>
+                  
+                    <group>
+                        <group string="Konfigurasi &amp; Pengajuan">
+                            <field name="doc_type" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                            <field name="is_intangible" attrs="{'invisible': [('doc_type', '!=', '20')], 'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                            <field name="aju_number" force_save="1" attrs="{'readonly': [('is_manual_mode', '=', False)]}"/>
+                        </group>
+                        <group string="Status &amp; Billing">
+                            <label for="sppb_no" string="SPPB / Tanggal"/>
+                            <div class="o_row">
+                                <field name="sppb_no" force_save="1" attrs="{'readonly': [('is_manual_mode', '=', False)]}" placeholder="Input No SPPB..."/>
+                                <field name="sppb_date" force_save="1" attrs="{'readonly': [('is_manual_mode', '=', False)]}"/>
+                            </div>
+                            <label for="billing_code" string="Billing / NTPN"/>
+                            <div class="o_row">
+                                <field name="billing_code" force_save="1" attrs="{'readonly': [('is_manual_mode', '=', False)]}" placeholder="Kode Billing..."/>
+                                <field name="ntpn" attrs="{'readonly': [('is_manual_mode', '=', False)]}" placeholder="NTPN"/>
+                            </div>
+                            <field name="tax_payment_date" attrs="{'readonly': [('is_manual_mode', '=', False)]}" placeholder="Tanggal Pembayaran"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Pengangkutan (BL)">
+                            <field name="bl_number" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}" placeholder="Nomor Bill of Lading..."/>
+                            <field name="bl_date" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                            <field name="container_qty_total" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                        </group>
+                        <group string="Commercial Invoice">
+                            <label for="commercial_invoice_number" string="Invoice No/Date"/>
+                            <div class="o_row">
+                                <field name="commercial_invoice_number" placeholder="Nomor..." attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                <span class="text-muted">-</span>
+                                <field name="commercial_invoice_date" placeholder="Tanggal..." attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                            </div>
+                            <label for="transaction_code" string="Transaksi (Box 16)"/>
+                            <div class="o_row">
+                                <field name="transaction_code" class="oe_inline" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                
+                                <field name="transaction_no" placeholder="No. L/C" 
+                                    attrs="{'invisible': [('transaction_code', '!=', 'L/C')], 'readonly': [('state', 'not in', ['draft', 'ready'])]}" 
+                                    class="oe_inline"/>
+                                    
+                                <field name="transaction_date" placeholder="Tgl L/C" 
+                                    attrs="{'invisible': [('transaction_code', '!=', 'L/C')], 'readonly': [('state', 'not in', ['draft', 'ready'])]}" 
+                                    class="oe_inline"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        
+                        <page string="Header">
+                            <group>
+                                <group string="# Pengajuan">
+                                    <label for="nopen" string="Nopen / Tanggal"/>
+                                    <div class="o_row">
+                                        <field name="nopen" force_save="1" attrs="{'readonly': [('is_manual_mode', '=', False)]}" placeholder="Input Nopen Manual..."/>
+                                        <field name="nopen_date" force_save="1" attrs="{'readonly': [('is_manual_mode', '=', False)]}"/>
+                                    </div>
+                                </group>
+                                <group string="# Kantor Pabean">
+                                    <field name="loading_port_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    <field name="office_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}" string="Kantor Pabean"/>
+                                </group>
+                            </group>
+                            <group string="# Keterangan Lain">
+                                <group>
+                                    <field name="jenis_pib_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="jenis_impor_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="cara_bayar_id" options="{'no_create': True, 'no_open': True}"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Entitas">
+                            <group>
+                                <group>
+                                    
+                                    <field name="customer_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    
+                                    <field name="importir_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    <field name="supplier_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    <field name="ppjk_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                </group>
+                                <group>
+                                    <field name="owner_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    <field name="plb_owner_id" options="{'no_quick_create': True}" attrs="{'invisible': [('doc_type', '=', '20')], 'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Dok Pelengkap dan PIB">
+                            <field name="doc_ids" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}">
+                                <tree editable="bottom">
+                                    <field name="type_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="doc_no"/>
+                                    <field name="doc_date"/>
+                                    <field name="file_name" invisible="1"/>
+                                    <field name="file_upload" widget="binary" filename="file_name"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Pengangkut">
+                            <group>
+                                <group string="# Pengangkut">
+                                    <field name="tutup_pu_id" options="{'no_create': True, 'no_open': True}" placeholder="Pilih Dokumen..."/>
+                                    <field name="tutup_pu_code" invisible="1"/>
+                                    
+                                    <label for="nomor_bc_11" attrs="{'invisible': [('tutup_pu_code', '!=', '11')]}"/>
+                                    <div class="o_row" attrs="{'invisible': [('tutup_pu_code', '!=', '11')]}">
+                                        <field name="nomor_bc_11" placeholder="No. BC 1.1"/>
+                                        <span class="o_form_label">Pos/Sub: </span>
+                                        <field name="nomor_pos" placeholder="Pos" class="oe_inline" style="width: 60px !important;"/>
+                                        <span class="o_form_label">/</span>
+                                        <field name="sub_pos" placeholder="Sub" class="oe_inline" style="width: 60px !important;"/>
+                                    </div>
+
+                                    <label for="nomor_bc_12" attrs="{'invisible': [('tutup_pu_code', '!=', '12')]}"/>
+                                    <div class="o_row" attrs="{'invisible': [('tutup_pu_code', '!=', '12')]}">
+                                        <field name="nomor_bc_12" placeholder="No. BC 1.2"/>
+                                        <field name="nomor_pos" placeholder="Pos"/>
+                                    </div>
+                                    
+                                    <field name="nomor_bc_14" attrs="{'invisible': [('tutup_pu_code', '!=', '14')]}"/>
+                                    <field name="tanggal_bc" attrs="{'invisible': [('tutup_pu_id', '=', False)]}"/>
+                                </group>
+
+                                <group string="# Pengangkutan">
+                                    <field name="transport_mode_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    <field name="vessel_name" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    <field name="voyage_no" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    <field name="country_origin_id" options="{'no_create': True, 'no_open': True}" string="Bendera / Negara"/>
+                                    <field name="arrival_date_eta" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/> 
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Pelabuhan &amp; Penimbunan">
+                            <group>
+                                <group>
+                                    <field name="transit_port_id" options="{'no_create': True}" string="Pelabuhan Transit / Bongkar"/>
+                                    <field name="discharge_port_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                </group>
+                                <group>
+                                    <field name="delivery_address" placeholder="Jl. Raya Gudang..."/>
+                                    <field name="delivery_date"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Kemasan &amp; Peti Kemas">
+                            <group string="# Kemasan">
+                                <group>
+                                    <label for="package_qty" string="Jumlah Kemasan"/>
+                                    <div class="o_row">
+                                        <field name="package_qty" placeholder="Jml"/>
+                                        <field name="package_type_id" placeholder="Jenis (Ctn, Box)" options="{'no_create': True, 'no_open': True}"/>
+                                    </div>
+                                </group>
+                            </group>
+                            
+                            <separator string="# Data Kontainer (Peti Kemas)"/>
+                            <field name="container_ids" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}">
+                                <tree editable="bottom">
+                                <field name="sequence" widget="handle"/>
+            <field name="sequence" string="No Seri" readonly="1" force_save="1" style="width: 50px; center;" optional="hide"/>
+                                    <field name="container_no"/>
+                                    <field name="seal_no"/>
+                                    
+                                    <field name="size_id" options="{'no_create': True, 'no_open': True}"/>
+                                    
+                                    <field name="type_id" string="Tipe (FCL/LCL)" options="{'no_create': True, 'no_open': True}" optional="show"/>
+                                    
+                                    <field name="kind_id" string="Jenis Fisik" options="{'no_create': True, 'no_open': True}" optional="show"/>
+                                    
+                                    <field name="stuffing_date" optional="show"/>
+                                    <field name="date_gate_out" readonly="1" widget="datetime" optional="show" string="Gate Out"/>
+                                    <field name="date_gate_in_dest" readonly="1" widget="datetime" optional="show" string="Gate In Tujuan"/>
+                                    <field name="date_stripping" readonly="1" widget="datetime" optional="show"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Pajak &amp; Bea Masuk">
+                            <group>
+                                <group string="# Kurs &amp; Nilai">
+                                    <label for="valuta_id" string="Valuta"/>
+                                    <div class="o_row">
+                                        <field name="valuta_id" options="{'no_quick_create': True}" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    </div>
+                                    
+                                    <label for="ndpbm"/>
+                                    <div class="o_row">
+                                        <field name="ndpbm" force_save="1"/>
+                                        <button name="action_kurs_auto" type="object" icon="fa-bolt" string="Auto" class="btn-primary btn-sm" attrs="{'invisible': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                        <button name="action_kurs_manual" type="object" icon="fa-pencil-square-o" string="Manual" class="btn-secondary btn-sm" attrs="{'invisible': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    </div>
+
+                                    <field name="fob"/>
+                                    <field name="freight" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    <field name="insurance" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                    <field name="cif" attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}"/>
+                                </group>
+
+                                <group string="# Total Fisik">
+                                    <field name="netto_total"/>
+                                    <field name="bruto_total"/>
+                                    <field name="volume_total"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Detail Barang">
+
+                            <field name="line_ids" widget="section_and_note_one2many" mode="tree" 
+                                   attrs="{'readonly': [('state', 'not in', ['draft', 'ready'])]}">
+                                
+                                <tree editable="bottom" string="Detail Barang">
+                                <field name="sequence" widget="handle"/>
+                                <button name="action_open_form" type="object" icon="fa-external-link" title="Lihat Detail"/>
+            <field name="sequence" string="No Seri" readonly="1" force_save="1" style="width: 50px; center;" optional="hide"/>
+                                    <field name="product_id" options="{'no_quick_create': True}"/>
+                                    <field name="description" optional="hide"/>
+                                    <field name="condition" optional="show"/>
+                                    <field name="hs_code" optional="show"/>
+                                    <field name="brand" optional="hide"/>
+                                    <field name="country_of_origin" optional="hide"/>
+                                    
+                                    <field name="qty_invoice" string="Q.Inv" optional="show"/>
+                                    <field name="uom_invoice_id" string="U.Inv" optional="show" options="{'no_quick_create': True}"/>
+
+                                    <field name="qty" string="Q.Fisik" sum="Total Qty" decoration-bf="1"/>
+                                    <field name="uom_id" string="Satuan" options="{'no_quick_create': True}"/>
+
+                                    <field name="price_unit"/>
+                                    <field name="price_subtotal"/>
+                                     <field name="freight_amount"/>
+                                     <field name="insurance_amount"/>
+                                    <field name="cif_amount" sum="Total CIF" decoration-bf="1" optional="show"/>
+
+                                    <field name="tarif_bm" string="BM(%)" optional="show" width="0.8"/>
+                                    <field name="tarif_bmt" string="BMT(%)" optional="show" width="0.8"/>
+                                    <field name="tarif_ppn" string="PPN(%)" optional="show" width="0.8"/>
+                                    <field name="tarif_pph" string="PPh(%)" optional="show" width="1.2"/>
+                                    
+                                    <field name="nilai_bm" optional="hide"/>
+                                    <field name="nilai_ppn" optional="hide"/>
+                                    <field name="netto" sum="Total Netto" optional="show"/>
+                                    <field name="bruto" sum="Total Bruto" optional="hide"/>
+                                    <field name="total_volume" sum="Total Vol" optional="hide"/>
+                                    <field name="packaging_qty" optional="hide"/>
+                                </tree>
+
+                                <form>
+                                    <sheet>
+                                        <div class="oe_title w-100">
+                                            <label for="product_id" string="Pilih Barang"/>
+                                            <h1 class="mb-1">
+                                                <field name="product_id" placeholder="Cari Produk..." options="{'no_quick_create': True}" class="w-100" required="1" force_save="1"/>
+                                            </h1>
+                                            <div class="text-muted mt-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal;" attrs="{'invisible': [('product_id', '=', False)]}">
+                                                <field name="product_display_name" nolabel="1" readonly="1" force_save="1"/>
+                                            </div>
+                                        </div>
+
+                                        <group>
+                                            <group string="Spesifikasi">
+                                                <field name="brand"/>
+                                                <field name="condition" widget="radio" options="{'horizontal': true}"/>
+                                                <field name="hs_code"/>
+                                                <field name="country_of_origin"/>
+                                            </group>
+
+                                            <group string="Kuantitas &amp; Fisik">
+                                                <label for="qty_invoice" string="Qty Invoice"/>
+                                                <div class="o_row">
+                                                    <field name="qty_invoice" class="oe_inline"/>
+                                                    <field name="uom_invoice_id" class="oe_inline"/>
+                                                </div>
+
+                                                <label for="qty" string="Qty Fisik (Stok)"/>
+                                                <div class="o_row" style="background-color: #e3f2fd; padding: 5px; border-radius: 4px;">
+                                                    <field name="qty" class="oe_inline fw-bold"/>
+                                                    <field name="uom_id" class="oe_inline"/>
+                                                </div>
+
+                                                <separator string="Dimensi &amp; Kemasan"/>
+                                                <field name="netto"/>
+                                                <field name="bruto"/>
+                                                <field name="total_volume"/>
+                                                <field name="packaging_qty" string="Jml Kemasan"/>
+                                            </group>
+                                        </group>
+
+                                        <group string="Harga &amp; Pajak (Detail)" style="background-color: #f8f9fa; padding: 10px;">
+                                            <group string="Komponen Harga">
+                                                <field name="price_unit"/>
+                                                <field name="price_subtotal" widget="monetary"/>
+                                                
+                                                <div class="o_row" style="font-weight: bold; margin-top: 10px;">
+                                                    <label for="cif_amount" string="Total CIF Line"/>
+                                                    <field name="cif_amount" widget="monetary"/>
+                                                </div>
+                                            </group>
+                                            <group string="Tarif &amp; Nilai Pajak">
+                                                <field name="tarif_bm"/>
+                                                <field name="tarif_bmt"/>
+                                                <field name="tarif_ppn"/>
+                                                <field name="tarif_pph"/>
+                                                <separator/>
+                                                <field name="nilai_bm" readonly="1"/>
+                                                <field name="nilai_ppn" readonly="1"/>
+                                            </group>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+
+                        <page string="Pungutan">
+                            <group>
+                                <group string="Dasar Perhitungan">
+                                    <field name="cif" string="Total CIF (Valas)" readonly="1"/>
+                                    <field name="ndpbm" string="Kurs Pajak (NDPBM)" readonly="1"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline">
+                                        <label for="nilai_pabean_idr"/>
+                                    </div>
+                                    <field name="nilai_pabean_idr" nolabel="1" class="oe_subtotal_footer_separator fw-bold"/>
+                                    <div class="text-muted" colspan="2">
+                                        *Nilai Pabean = CIF x NDPBM
+                                    </div>
+                                </group>
+
+                                <group string="Kewajiban Pembayaran (Final)">
+                                    <label for="total_bm" string="Total BM"/>
+                                    <div class="o_row">
+                                        <field name="total_bm" widget="monetary" options="{'currency_field': 'valuta_id'}" class="fw-bold"/>
+                                    </div>
+
+                                    <label for="total_bmt" string="Total BMT"/>
+                                    <div class="o_row">
+                                        <field name="total_bmt" widget="monetary" options="{'currency_field': 'valuta_id'}" class="fw-bold"/>
+                                    </div>
+
+                                    <div class="oe_subtotal_footer_separator oe_inline">
+                                        <label for="nilai_dpp"/>
+                                    </div>
+                                    <field name="nilai_dpp" nolabel="1" class="oe_subtotal_footer_separator fw-bold"/>
+
+                                    <label for="total_ppn" string="Total PPN"/>
+                                    <div class="o_row">
+                                        <field name="total_ppn" widget="monetary" options="{'currency_field': 'valuta_id'}" class="fw-bold"/>
+                                    </div>
+
+                                    <label for="total_pph" string="Total PPh 22"/>
+                                    <div class="o_row">
+                                        <field name="total_pph" widget="monetary" options="{'currency_field': 'valuta_id'}" class="fw-bold"/>
+                                    </div>
+                                    
+                                    <div class="oe_subtotal_footer_separator oe_inline">
+                                        <label for="total_pajak" string="Total Pungutan"/>
+                                    </div>
+                                    <field name="total_pajak" nolabel="1" class="oe_subtotal_footer_separator text-danger" 
+                                           style="font-size: 1.3em;"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Pernyataan">
+                            <group>
+                                <group string="Tempat dan Tanggal">
+                                    <field name="ttd_place" placeholder="Contoh: Jakarta"/>
+                                    <field name="ttd_date"/>
+                                </group>
+                                <group string="Nama">
+                                    <field name="ttd_name" placeholder="Nama Lengkap..."/>
+                                    <field name="ttd_jabatan" placeholder="Contoh: Direktur / Kuasa Direksi"/>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <page string="Logistik" groups="custom_import_plb.group_import_warehouse,custom_import_plb.group_import_staff">
+                            <field name="logistics_ids" attrs="{'readonly': [('state', 'not in', ['sppb', 'paid'])]}">
+                                <tree editable="bottom" decoration-muted="state == 'done'">
+                                    <field name="activity_type"/>
+                                    <field name="date_activity"/>
+                                    <field name="vehicle_no"/>
+                                    <field name="driver_name"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'"/>
+                                    <button name="action_confirm" type="object" icon="fa-check" 
+                                            attrs="{'invisible': [('state', '=', 'done')]}" 
+                                            title="Confirm Activity"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Log Sistem / Error">
+                            <field name="log_ids" readonly="1">
+                                <tree decoration-danger="status in ('failed', 'reject')" decoration-success="status == 'success'">
+                                    <field name="create_date"/>
+                                    <field name="message"/>
+                                    <field name="status" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="action_import_job" model="ir.actions.act_window">
+        <field name="name">PIB</field>
+        <field name="res_model">import.job</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

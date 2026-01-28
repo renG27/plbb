@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_import_partner_tree" model="ir.ui.view">
+        <field name="name">import.partner.tree</field>
+        <field name="model">import.partner</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code" optional="show" string="Kode"/>
+                <field name="name"/>
+                <field name="type" widget="badge" 
+                       decoration-info="type == 'importir'" 
+                       decoration-success="type == 'supplier'" 
+                       decoration-warning="type == 'ppjk'"/>
+                
+                <field name="city" optional="show"/>
+                <field name="contact_name" optional="hide"/>
+                <field name="phone" optional="show"/>
+                <field name="country_code_id" optional="hide"/>
+                
+                <field name="customs_status" widget="badge" 
+                       decoration-success="customs_status == 'active'" 
+                       decoration-danger="customs_status == 'suspend'"/>
+                
+                <field name="npwp" optional="hide"/>
+                <field name="email" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_partner_form" model="ir.ui.view">
+        <field name="name">import.partner.form</field>
+        <field name="model">import.partner</field>
+        <field name="arch" type="xml">
+            <form string="Partner Kepabeanan">
+                <header>
+                    <field name="customs_status" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="BLOCKED" bg_color="bg-danger" 
+                            attrs="{'invisible': [('customs_status', '=', 'active')]}"/>
+
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Nama PT / CV / Ltd..."/>
+                        </h1>
+                        
+                        <label for="code" class="oe_edit_only"/>
+                        <h3>
+                            <field name="code" placeholder="Kode Customer / Internal (Opsional)"/>
+                        </h3>
+
+                        <h3>
+                            <field name="type" widget="radio" options="{'horizontal': true}"/>
+                        </h3>
+                    </div>
+
+                    <group>
+                        <group string="Informasi Kontak &amp; Lokasi" attrs="{'invisible': [('type', '=', 'buyer')]}">
+                            <label for="address" string="Alamat Lengkap"/>
+                            
+                                <field name="address" widget="text" rows="3" class="o_address_street" 
+                                       placeholder="Nama Jalan / Kawasan Industri..."
+                                       attrs="{'required': [('type', 'not in', ['buyer', 'supplier'])]}"/>
+                                
+                                <field name="city" class="o_address_city" placeholder="Kota"/>
+                                <field name="country_code_id" class="o_address_country" placeholder="Negara" 
+                                       options="{'no_open': True, 'no_create': True}"/>
+                            
+
+                            <separator/>
+                            <group col="2">
+                                <field name="contact_name" placeholder="Nama PIC"/>
+                                <field name="phone" widget="phone"/>
+                                <field name="email" widget="email"/>
+                            </group>
+                        </group>
+
+                        <group string="Identitas Pajak &amp; Legalitas" attrs="{'invisible': [('type', 'in', ['supplier', 'buyer'])]}">
+                            <field name="npwp" attrs="{'required': [('type', 'not in', ['supplier', 'buyer'])]}"/>
+                            <field name="nitku"/>
+                            <field name="nib"/>
+                            <field name="identitas_type"/>
+                        </group>
+                    </group>
+                    
+                    <group attrs="{'invisible': [('type', '!=', 'buyer')]}">
+                        <div class="text-muted">
+                            <i class="fa fa-info-circle"/> Untuk Customer Lokal, cukup isi Nama dan Kode saja.
+                        </div>
+                    </group>
+
+                    <group>
+                        <group string="Data Kepabeanan (Bea Cukai)" attrs="{'invisible': [('type', 'in', ['supplier', 'buyer'])]}">
+                            <field name="customs_registration_no"/>
+                            <label for="api_number" string="Data API" attrs="{'invisible': [('type', '!=', 'importir')]}"/>
+                            <div class="o_row" attrs="{'invisible': [('type', '!=', 'importir')]}">
+                                <field name="api_type" placeholder="Jenis"/>
+                                <field name="api_number" placeholder="Nomor API"/>
+                            </div>
+                        </group>
+                    </group>
+                </sheet>
+                
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="action_import_partner" model="ir.actions.act_window">
+        <field name="name">Data Partner</field>
+        <field name="res_model">import.partner</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_import_product_tree" model="ir.ui.view">
+        <field name="name">import.product.tree</field>
+        <field name="model">import.product</field>
+        <field name="arch" type="xml">
+            <tree string="Master Barang Import">
+                <!-- <field name="code" optional="show"/> -->
+                <field name="hs_code"/>
+                <field name="name"/>
+                <field name="brand" optional="show"/>
+                <field name="product_type" optional="hide"/>
+                <field name="size" optional="hide"/>
+                <field name="uom_id"/>
+                <field name="condition" widget="badge" decoration-info="condition == 'baru'" decoration-warning="condition != 'baru'"/>
+                <field name="price_estim" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_import_product_search" model="ir.ui.view">
+        <field name="name">import.product.search</field>
+        <field name="model">import.product</field>
+        <field name="arch" type="xml">
+            <search string="Pencarian Barang Import">
+                <field name="name" string="Cari (Nama/Kode/Brand)"
+                       filter_domain="['|', '|', '|', 
+                                       ('name', 'ilike', self), 
+                                       ('code', 'ilike', self), 
+                                       ('brand', 'ilike', self),
+                                       ('other_spec', 'ilike', self)]"/>
+
+                <field name="hs_code" string="HS Code"/>
+                <field name="brand"/>
+                <field name="code"/>
+
+                <separator/>
+                <filter string="Kena Lartas" name="lartas_true" domain="[('lartas', '=', True)]"/>
+                <separator/>
+                <filter string="Kondisi: Baru" name="new_condition" domain="[('condition', '=', 'baru')]"/>
+                <filter string="Kondisi: Bekas" name="used_condition" domain="[('condition', '!=', 'baru')]"/>
+
+                <group expand="1" string="Group By">
+                    <filter string="HS Code" name="group_hs" context="{'group_by':'hs_code'}"/>
+                    <filter string="Brand" name="group_brand" context="{'group_by':'brand'}"/>
+                    <filter string="Tipe Produk" name="group_type" context="{'group_by':'product_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_import_product_form" model="ir.ui.view">
+        <field name="name">import.product.form</field>
+        <field name="model">import.product</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Uraian Barang (Indonesia)"/>
+                        <h1>
+                            <field name="name" default_focus="1" placeholder="Contoh: Seamless Steel Pipe Grade A..." />
+                        </h1>
+                        <div name="options_active">
+                             <field name="lartas"/>
+                             <label for="lartas"/>
+                        </div>
+                    </div>
+
+                    <group>
+                        <group string="Identitas &amp; HS Code">
+                            <field name="code"/>
+                            <field name="hs_code"/>
+                            <field name="uom_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group string="Kondisi &amp; Harga">
+                            <field name="condition" widget="radio" options="{'horizontal': true}"/>
+                            <field name="price_estim"/>
+                        </group>
+                    </group>
+
+                    <group string="Spesifikasi Detail">
+                        <group>
+                            <field name="brand"/>
+                            <field name="product_type"/>
+                        </group>
+                        <group>
+                            <field name="size"/>
+                            <field name="other_spec"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Deskripsi Teknis">
+                            <field name="description" placeholder="Masukkan spesifikasi teknis mendetail untuk keperluan identifikasi Bea Cukai..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_import_product" model="ir.actions.act_window">
+        <field name="name">Data Barang</field>
+        <field name="res_model">import.product</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <record id="view_import_office_tree" model="ir.ui.view">
+        <field name="name">import.office.tree</field>
+        <field name="model">import.office</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="address"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_office_form" model="ir.ui.view">
+        <field name="name">import.office.form</field>
+        <field name="model">import.office</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="address"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_import_office" model="ir.actions.act_window">
+        <field name="name">Kantor Pabean</field>
+        <field name="res_model">import.office</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <record id="view_import_port_tree" model="ir.ui.view">
+        <field name="name">import.port.tree</field>
+        <field name="model">import.port</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="country_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_port_form" model="ir.ui.view">
+        <field name="name">import.port.form</field>
+        <field name="model">import.port</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                        <field name="country_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_import_port" model="ir.actions.act_window">
+        <field name="name">Pelabuhan</field>
+        <field name="res_model">import.port</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <record id="view_import_reference_tree" model="ir.ui.view">
+        <field name="name">import.reference.tree</field>
+        <field name="model">import.reference</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="category"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="required_for_pib" widget="boolean_toggle" attrs="{'invisible': [('category', '!=', 'doc_type')]}"/>
+                <field name="required_for_warehouse" widget="boolean_toggle" attrs="{'invisible': [('category', '!=', 'doc_type')]}"/>
+                    
+                <field name="kemenkeu_alias" 
+                    attrs="{'invisible': [('category', '!=', 'valuta')]}"
+                    placeholder="Isi jika kode di web beda (misal: Dollar Amerika)"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_reference_form" model="ir.ui.view">
+        <field name="name">import.reference.form</field>
+        <field name="model">import.reference</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="category"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="name"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group> 
+                        <group>                          
+                            <field name="required_for_pib" widget="boolean_toggle" attrs="{'invisible': [('category', '!=', 'doc_type')]}"/>
+                            <field name="required_for_warehouse" widget="boolean_toggle" attrs="{'invisible': [('category', '!=', 'doc_type')]}"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Keterangan tambahan..."/>
+                    <field name="kemenkeu_alias" 
+                        attrs="{'invisible': [('category', '!=', 'valuta')]}"
+                        placeholder="Isi jika kode di web beda (misal: Dollar Amerika)"/>
+                    <notebook>
+                        <page string="📉 Riwayat Kurs Pajak" attrs="{'invisible': [('category', '!=', 'valuta')]}">
+                            <field name="kurs_history_ids" readonly="1">
+                                <tree default_order="start_date desc" decoration-info="rate &gt; 0">
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="sk_number"/>
+                                    <field name="rate"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_import_reference_search" model="ir.ui.view">
+        <field name="name">import.reference.search</field>
+        <field name="model">import.reference</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="category"/>
+                <field name="code"/>
+                <field name="name"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <filter string="Group By Category" name="group_by_category" context="{'group_by':'category'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_import_reference" model="ir.actions.act_window">
+        <field name="name">Referensi Umum</field>
+        <field name="res_model">import.reference</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_group_by_category': 1}</field>
+    </record>
+    
+    <record id="action_import_reference_doc_type" model="ir.actions.act_window">
+        <field name="name">Dokumen PIB</field>
+        <field name="res_model">import.reference</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_import_reference_tree"/>
+        <field name="domain">[('category','=','doc_type')]</field>
+        <field name="context">
+            {
+                'default_category': 'doc_type',
+                'search_default_active': 1
+            }
+        </field>
+    </record>
+
+</odoo>

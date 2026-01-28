@@ -1,0 +1,48 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_job_mkt,Job Marketing,model_import_job,group_import_marketing,1,1,1,0
+access_job_imp,Job Import,model_import_job,group_import_staff,1,1,1,0
+access_job_fin,Job Finance Read,model_import_job,group_import_finance,1,1,1,0
+access_job_wh,Job Warehouse Read,model_import_job,group_import_warehouse,1,0,0,0
+access_job_mgr,Job Mgr,model_import_job,group_import_manager,1,1,1,1
+access_line_read,Line Read All,model_import_job_line,base.group_user,1,0,0,0
+access_cont_read,Cont Read All,model_import_job_container,base.group_user,1,0,0,0
+access_doc_read,Doc Read All,model_import_job_document,base.group_user,1,0,0,0
+access_line_mkt,Line Marketing,model_import_job_line,group_import_marketing,1,1,1,0
+access_line_imp,Line Import,model_import_job_line,group_import_staff,1,1,1,0
+access_cont_mkt,Cont Marketing,model_import_job_container,group_import_marketing,1,1,1,0
+access_cont_imp,Cont Import,model_import_job_container,group_import_staff,1,1,1,0
+access_doc_mkt,Doc Marketing,model_import_job_document,group_import_marketing,1,1,1,0
+access_doc_imp,Doc Import,model_import_job_document,group_import_staff,1,1,1,0
+access_line_mgr,Line Mgr,model_import_job_line,group_import_manager,1,1,1,1
+access_cont_mgr,Cont Mgr,model_import_job_container,group_import_manager,1,1,1,1
+access_doc_mgr,Doc Mgr,model_import_job_document,group_import_manager,1,1,1,1
+access_fin_fin,Fin Finance,model_import_finance,group_import_finance,1,1,1,1
+access_fin_mgr,Fin Mgr,model_import_finance,group_import_manager,1,1,1,1
+access_fin_others,Fin Others,model_import_finance,base.group_user,1,1,1,0
+access_log_wh,Log Warehouse,model_import_logistics,group_import_warehouse,1,1,1,1
+access_log_mgr,Log Manager,model_import_logistics,group_import_manager,1,1,1,1
+access_log_others,Log Others,model_import_logistics,base.group_user,1,0,0,0
+access_partner_mkt,Partner Mkt,model_import_partner,group_import_marketing,1,1,1,0
+access_partner_read,Partner Read,model_import_partner,base.group_user,1,0,0,0
+access_partner_mgr,Partner Mgr,model_import_partner,group_import_manager,1,1,1,1
+access_product_mkt,Product Mkt,model_import_product,group_import_marketing,1,1,1,0
+access_product_read,Product Read,model_import_product,base.group_user,1,0,0,0
+access_product_mgr,Product Mgr,model_import_product,group_import_manager,1,1,1,1
+access_office_imp,Office Import,model_import_office,group_import_staff,1,1,1,0
+access_office_read,Office Read,model_import_office,base.group_user,1,0,0,0
+access_office_mgr,Office Mgr,model_import_office,group_import_manager,1,1,1,1
+access_port_imp,Port Import,model_import_port,group_import_staff,1,1,1,0
+access_port_read,Port Read,model_import_port,base.group_user,1,0,0,0
+access_port_mgr,Port Mgr,model_import_port,group_import_manager,1,1,1,1
+access_ref_read,Ref Read,model_import_reference,base.group_user,1,0,0,0
+access_ref_mgr,Ref Mgr,model_import_reference,group_import_manager,1,1,1,1
+access_log_read,Log Read All,model_import_job_log,base.group_user,1,0,0,0
+access_log_staff,Log Create Staff,model_import_job_log,group_import_staff,1,0,1,0
+access_log_mgr,Log Manager,model_import_job_log,group_import_manager,1,1,1,1
+access_dashboard_read,Dashboard Read,model_import_dashboard,base.group_user,1,0,0,0
+access_import_kurs_kemenkeu,import.kurs.kemenkeu,model_import_kurs_kemenkeu,base.group_user,1,1,1,1
+access_import_kurs_kemenkeu_line,import.kurs.kemenkeu.line,model_import_kurs_kemenkeu_line,base.group_user,1,1,1,1
+access_import_kurs_manual_wizard,import.kurs.manual.wizard,model_import_kurs_manual_wizard,base.group_user,1,1,1,1
+access_import_finance,import.finance,model_import_finance,base.group_user,1,1,1,1
+access_import_finance_proof,import.finance.proof,model_import_finance_proof,base.group_user,1,1,1,1
+access_import_finance_document,import.finance.document,model_import_finance_document,base.group_user,1,1,1,1

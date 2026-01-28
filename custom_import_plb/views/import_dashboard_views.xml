@@ -1,0 +1,81 @@
+<odoo>
+    <record id="view_import_dashboard_kanban" model="ir.ui.view">
+        <field name="name">import.dashboard.kanban</field>
+        <field name="model">import.dashboard</field>
+        <field name="arch" type="xml">
+            <kanban create="false" class="oe_background_grey o_kanban_dashboard o_account_kanban">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="color"/>
+                <field name="count_main"/>
+                <field name="label_main"/>
+                <field name="count_secondary"/>
+                <field name="label_secondary"/>
+                <field name="count_alert"/>
+                <field name="label_alert"/>
+
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="#{kanban_color(record.color.raw_value)} oe_kanban_global_click">
+                            
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title">
+                                    <div class="o_primary">
+                                        <a type="object" name="action_open_view" style="color: inherit; text-decoration: none; font-weight: bold;">
+                                            <field name="name"/>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="container o_kanban_card_content">
+                                <div class="row">
+                                    <div class="col-6 o_kanban_primary_left">
+                                        <button type="object" name="action_open_view" class="btn btn-primary btn-sm">
+                                            <field name="count_main"/> <field name="label_main"/>
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="col-6 o_kanban_primary_right">
+                                        
+                                        <div class="row" t-if="record.count_secondary.raw_value > 0">
+                                            <div class="col-12">
+                                                <a type="object" name="action_open_secondary" style="color: inherit; text-decoration: none; cursor: pointer;" title="Lihat Detail">
+                                                    <field name="count_secondary"/> <field name="label_secondary"/>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="row" t-if="record.count_alert.raw_value > 0">
+                                            <div class="col-12">
+                                                <a type="object" name="action_open_alert" class="text-danger font-weight-bold" style="text-decoration: none; cursor: pointer;" title="Lihat Error">
+                                                    <i class="fa fa-warning"/> 
+                                                    <field name="count_alert"/> <field name="label_alert"/>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="container o_kanban_card_manage_pane dropdown-menu" role="menu">
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_import_dashboard" model="ir.actions.act_window">
+        <field name="name">Dashboard Overview</field>
+        <field name="res_model">import.dashboard</field>
+        <field name="view_mode">kanban</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Dashboard Overview
+            </p>
+        </field>
+    </record>
+</odoo>

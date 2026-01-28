@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="view_import_kurs_kemenkeu_tree" model="ir.ui.view">
+        <field name="name">import.kurs.kemenkeu.tree</field>
+        <field name="model">import.kurs.kemenkeu</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'draft'" decoration-bf="state == 'confirmed'">
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="name"/>
+                <field name="confirmed_uid" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_kurs_kemenkeu_form" model="ir.ui.view">
+        <field name="name">import.kurs.kemenkeu.form</field>
+        <field name="model">import.kurs.kemenkeu</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_get_kurs_hybrid" 
+                            string="⚡ Ambil Data Kurs (Update)" 
+                            type="object" 
+                            class="oe_highlight btn-primary"
+                            icon="fa-cloud-download"
+                            attrs="{'invisible': [('state', '=', 'confirmed')]}"/>
+                    
+                    <button name="action_confirm" 
+                            string="✅ Confirm &amp; Lock" 
+                            type="object" 
+                            class="oe_highlight btn-success"
+                            icon="fa-lock"
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                            
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Confirmed" bg_color="bg-success" attrs="{'invisible': [('state', '!=', 'confirmed')]}"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Nomor SK / Referensi"/>
+                        <h1>
+                            <field name="name" placeholder="Contoh: KMK No. 12/2025" attrs="{'readonly': [('state', '=', 'confirmed')]}"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Periode Berlaku">
+                            <field name="start_date" attrs="{'readonly': [('state', '=', 'confirmed')]}"/>
+                            <field name="end_date" attrs="{'readonly': [('state', '=', 'confirmed')]}"/>
+                        </group>
+                        <group string="Audit &amp; Bukti (Wajib)">
+                            <field name="evidence_file" widget="binary" filename="evidence_name" 
+                                   attrs="{'readonly': [('state', '=', 'confirmed')]}"/>
+                            <field name="evidence_name" invisible="1"/>
+                            
+                            <field name="is_verified" widget="boolean_toggle" 
+                                   attrs="{'readonly': [('state', '=', 'confirmed')]}"/>
+                                   
+                            <field name="confirmed_uid" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+                            <field name="confirmed_date" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Daftar Mata Uang">
+                            <field name="line_ids" attrs="{'readonly': [('state', '=', 'confirmed')]}">
+                                <tree editable="bottom">
+                                    <field name="valuta_id" options="{'no_create': True}"/>
+                                    <field name="kemenkeu_alias" optional="show" decoration-info="1"/>
+                                    <field name="rate"/>
+                                </tree>
+                            </field>
+                        </page>
+                        
+                        <page string="⚙️ Konfigurasi API &amp; Scraper" groups="base.group_system">
+                            <div class="alert alert-warning" role="alert">
+                                <strong>PENTING:</strong> Sistem menggunakan metode <strong>Hybrid</strong>.
+                                <br/>
+                                1. Prioritas Utama: <strong>API CEISA</strong> (Isi kredensial di bawah).
+                                <br/>
+                                2. Cadangan (Fallback): <strong>Website Scraper</strong> (Jika API Gagal).
+                            </div>
+                            
+                            <group>
+                                <group string="1. Kredensial API CEISA (Plan A)">
+                                    <field name="api_host"/>
+                                    <field name="api_origin"/>
+                                    <field name="api_platform_id"/>
+                                    <field name="api_key"/>
+                                    <separator/>
+                                    <field name="api_username"/>
+                                    <field name="api_password" password="True"/>
+                                    <field name="api_cookie"/>
+                                </group>
+                                
+                                <group string="2. Konfigurasi Scraper (Plan B)">
+                                    <div class="text-muted mb-2">
+                                        Pengaturan posisi kolom tabel di website Kemenkeu.
+                                        Dimulai dari index 0.
+                                    </div>
+                                    <field name="scrape_index_code"/> 
+                                    <field name="scrape_index_rate"/>
+                                    <field name="source_url" widget="url"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_import_kurs_kemenkeu" model="ir.actions.act_window">
+        <field name="name">Master Kurs Pajak</field>
+        <field name="res_model">import.kurs.kemenkeu</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Buat Data Kurs Pajak Mingguan Baru
+            </p>
+            <p>
+                Gunakan tombol "⚡ Ambil Data Kurs" untuk otomatisasi (API/Scraper), <br/>
+                lalu upload bukti fisik sebelum konfirmasi.
+            </p>
+        </field>
+    </record>
+
+</odoo>

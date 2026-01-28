@@ -1,0 +1,31 @@
+<odoo>
+    <data noupdate="0">
+        <record id="dash_overview" model="import.dashboard">
+            <field name="name">Management Overview</field>
+            <field name="type">overview</field>
+            <field name="color">1</field> 
+        </record>
+        <record id="dash_marketing" model="import.dashboard">
+            <field name="name">Tim Marketing</field>
+            <field name="type">marketing</field>
+            <field name="color">10</field> </record>
+
+        <record id="dash_customs" model="import.dashboard">
+            <field name="name">Tim Impor</field>
+            <field name="type">customs</field>
+            <field name="color">4</field>
+        </record>
+
+        <record id="dash_finance" model="import.dashboard">
+            <field name="name">Tim Finance &amp; Billing</field>
+            <field name="type">finance</field>
+            <field name="color">3</field>
+        </record>
+
+        <record id="dash_logistics" model="import.dashboard">
+            <field name="name">Tim Logistik / Gudang</field>
+            <field name="type">logistics</field>
+            <field name="color">9</field>
+        </record>
+    </data>
+</odoo>
